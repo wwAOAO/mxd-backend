@@ -1,0 +1,593 @@
+{
+    "info": {
+        "_postman_id": "5d4c0ce0-8d8a-4b3b-8f85-64d76c0e2a9c",
+        "name": "MXD后端-网关接口",
+        "description": "mxd-backend 网关接口集合，包含 /gate/account 和 /gate/role。请先执行“登录”，会自动保存 accessToken 和 refreshToken 集合变量。",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "网关账号",
+            "item": [
+                {
+                    "name": "登录",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 201 或 200', function () {",
+                                    "  pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "pm.test('响应包含令牌对', function () {",
+                                    "  pm.expect(json).to.have.property('accessToken');",
+                                    "  pm.expect(json).to.have.property('refreshToken');",
+                                    "  pm.expect(json).to.have.property('tokenType', 'Bearer');",
+                                    "});",
+                                    "",
+                                    "pm.collectionVariables.set('accessToken', json.accessToken);",
+                                    "pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                                    "if (json.accountId) pm.collectionVariables.set('targetAccountId', json.accountId);",
+                                    "if (json.userId) pm.collectionVariables.set('targetAccountId', json.userId);",
+                                    "if (json.account && json.account.id) pm.collectionVariables.set('targetAccountId', json.account.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"test-user-001\",\n  \"password\": \"123456\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/login",
+                            "path": ["gate", "account", "login"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "刷新令牌",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 201 或 200', function () {",
+                                    "  pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "pm.test('响应包含新的令牌对', function () {",
+                                    "  pm.expect(json).to.have.property('accessToken');",
+                                    "  pm.expect(json).to.have.property('refreshToken');",
+                                    "  pm.expect(json).to.have.property('tokenType', 'Bearer');",
+                                    "});",
+                                    "",
+                                    "pm.collectionVariables.set('accessToken', json.accessToken);",
+                                    "pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/refresh",
+                            "path": ["gate", "account", "refresh"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "获取当前账号",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 200', function () {",
+                                    "  pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "if (json.userId) pm.collectionVariables.set('targetAccountId', json.userId);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/account/me",
+                            "path": ["gate", "account", "me"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "获取个人资料",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/account/me/profile",
+                            "path": ["gate", "account", "me", "profile"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "更新个人资料",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nickname\": \"Tester\",\n  \"phone\": \"13800000001\",\n  \"email\": \"tester001@example.com\",\n  \"avatarUrl\": \"https://example.com/avatar.png\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/me/profile",
+                            "path": ["gate", "account", "me", "profile"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "修改密码",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"oldPassword\": \"123456\",\n  \"newPassword\": \"12345678\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/me/password",
+                            "path": ["gate", "account", "me", "password"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "实名认证",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"realName\": \"Test User\",\n  \"idCardNo\": \"110101199001011234\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/me/real-name",
+                            "path": ["gate", "account", "me", "real-name"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "更新设备信息",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"deviceInfo\": {\n    \"deviceId\": \"postman-device-001\",\n    \"platform\": \"windows\",\n    \"appVersion\": \"1.0.0\"\n  }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/me/device",
+                            "path": ["gate", "account", "me", "device"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "封禁账号",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Postman test ban\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/account/accounts/{{targetAccountId}}/ban",
+                            "path": ["gate", "account", "accounts", "{{targetAccountId}}", "ban"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "解封账号",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/account/accounts/{{targetAccountId}}/unban",
+                            "path": ["gate", "account", "accounts", "{{targetAccountId}}", "unban"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "退出登录",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('退出登录成功', function () {",
+                                    "  pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "  pm.expect(pm.response.json()).to.have.property('success', true);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/account/logout",
+                            "path": ["gate", "account", "logout"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "网关角色",
+            "item": [
+                {
+                    "name": "创建角色",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 201 或 200', function () {",
+                                    "  pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "if (json.id) pm.collectionVariables.set('roleId', json.id);",
+                                    "if (json.role && json.role.id) pm.collectionVariables.set('roleId', json.role.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nickname\": \"测试角色\",\n  \"level\": 1,\n  \"mapId\": 1,\n  \"x\": 0,\n  \"y\": 0\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "/gate/role/me/roles",
+                            "path": ["gate", "role", "me", "roles"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "随机创建角色属性",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/role/me/roles/stat-roll",
+                            "path": ["gate", "role", "me", "roles", "stat-roll"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "获取我的角色列表",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 200', function () {",
+                                    "  pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "if (Array.isArray(json) && json[0] && json[0].id) pm.collectionVariables.set('roleId', json[0].id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/role/me/roles",
+                            "path": ["gate", "role", "me", "roles"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "登录角色",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('状态码为 201 或 200', function () {",
+                                    "  pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "});",
+                                    "",
+                                    "var json = pm.response.json();",
+                                    "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                                    "if (json.role && json.role.id) pm.collectionVariables.set('roleId', json.role.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{accessToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "/gate/role/me/roles/{{roleId}}/login",
+                            "path": ["gate", "role", "me", "roles", "{{roleId}}", "login"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "accessToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refreshToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "targetAccountId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "roleId",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

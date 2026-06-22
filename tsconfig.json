@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext", // Node.js、NestJS、Express
+    "declaration": true, // 生成 .d.ts 类型声明文件（供其他TS项目调用）
+    "removeComments": true, //编译后删除注释（减少体积）
+    "emitDecoratorMetadata": true, //  开启装饰器语法
+    "experimentalDecorators": true, // 用于装饰器的元数据,让框架能识别注解
+    "allowSyntheticDefaultImports": true, //解决 CommonJS 模块与 ES 模块的导入兼容问题 import fs from 'fs'
+    "target": "es2025", // 编译为 ES2025 语法（高版本Node.js支持）
+    "lib": [
+      "es2025", // 启用 ES2025 内置API
+      "esnext.temporal", // 实验性时间API
+    ],
+    "tsBuildInfoFile": ".cache/tsconfig.build.tsbuildinfo", //缓存文件
+    "strict": true, // 启用严格模式
+    "noImplicitAny": true, // 禁止隐式 any 类型（必须手动标注类型）
+    "strictNullChecks": true, // 关闭严格空值检查（宽松模式）
+    "strictFunctionTypes": true, // 禁止隐式函数类型（宽松模式）
+    "strictBindCallApply": true, // 禁止隐式 bind、call、apply（宽松模式）
+    "strictPropertyInitialization": true, // 禁止未初始化的属性（宽松模式）
+    "noImplicitThis": true, // 禁止隐式 this 类型（宽松模式）
+    "noFallthroughCasesInSwitch": true, // 允许 switch 不写 break
+    "useUnknownInCatchVariables": true, // 在 catch 块中使用 unknown 类型（更安全的错误处理）
+    "skipLibCheck": true, // 跳过第三方库的类型检查（提速）
+    "sourceMap": true, //断点调试
+    "outDir": "./dist", // 编译后的JS文件输出到 dist 文件夹
+    "rootDir": "./src", // 源码根目录是 src
+    "incremental": false, // 关闭增量编译
+    "forceConsistentCasingInFileNames": true, // 关闭文件名大小写严格检查 window不区分大小写 linux区分
+    "noPropertyAccessFromIndexSignature": true, // 禁止从索引签名访问属性（宽松模式）
+    "noErrorTruncation": true, // 编译错误信息不截断（完整显示错误）
+    "listFiles": false, // 显示编译的文件列表
+  },
+  "include": [
+    "./src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "test",
+    "**/*.spec.ts"
+  ]
+}

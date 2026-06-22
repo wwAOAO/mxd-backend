@@ -1,0 +1,8 @@
+{
+    "cSpell.words": [
+        "unban"
+    ],
+    "protobuf.externalLinter.enabled": true,
+    "protobuf.externalLinter.linter": "protolint",
+    "protobuf.externalLinter.protolintPath": "C:\\Users\\ASUS\\go\\bin\\protolint.exe"
+}
